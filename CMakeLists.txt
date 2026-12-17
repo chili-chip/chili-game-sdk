@@ -45,10 +45,17 @@ if(NOT MSVC)
   target_compile_options(chili-game-sdk-rpg PRIVATE -Wall -Wextra -Wdouble-promotion -Wno-unused-parameter)
 endif()
 
-# Tests and the demo only build when this repo is the top-level project.
+# Tests and the demo only build when this repo is the top-level project,
+# or when asked (the Android app adds the SDK as a subfolder).
+set(CHILI_TOP_LEVEL OFF)
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+  set(CHILI_TOP_LEVEL ON)
+endif()
+option(CHILI_GAME_SDK_EXAMPLES "Build the tests, demos and player apps" ${CHILI_TOP_LEVEL})
+
+if(CHILI_GAME_SDK_EXAMPLES)
   set(CHILI_DESKTOP OFF)
-  if(NOT 32BLIT_HW AND NOT PICO_SDK_PATH AND NOT EMSCRIPTEN)
+  if(NOT 32BLIT_HW AND NOT PICO_SDK_PATH AND NOT EMSCRIPTEN AND NOT ANDROID)
     set(CHILI_DESKTOP ON)
   endif()
 

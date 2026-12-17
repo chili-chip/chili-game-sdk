@@ -56,6 +56,15 @@ Nothing else changes. CMake downloads the SDK on the first configure.
     make
     ```
 
+=== "Android"
+
+    ```sh
+    cd ../32blit-sdk/android
+    ./gradlew assembleDebug -Pgame=../../my-game
+    ```
+
+    See [Android](android.md).
+
 ## 3. Use a module
 
 Include the header you need. Everything is in the `chili` namespace.
