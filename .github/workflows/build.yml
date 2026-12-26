@@ -129,6 +129,44 @@ jobs:
           path: build/**/chili-rpg.blit
           if-no-files-found: error
 
+  # The demo game as an Android app, built with 32blit-sdk/android.
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: main
+
+      - name: Checkout 32blit SDK
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: chili-chip/32blit-sdk
+          path: 32blit-sdk
+
+      - name: Install the 32blit tools
+        run: pip3 install --user --break-system-packages 32blit "bitstring<5"
+
+      # One ABI keeps the job short.
+      - name: Build
+        working-directory: 32blit-sdk/android
+        run: >
+          ./gradlew assembleDebug --no-daemon
+          -Pgame=$GITHUB_WORKSPACE/main
+          -Ptarget=chili-demo
+          -Pmetadata=$GITHUB_WORKSPACE/main/examples/demo/metadata.yml
+          -PcmakeArgs=-DCHILI_GAME_SDK_EXAMPLES=ON
+          -Pabis=arm64-v8a
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chili-demo-apk
+          path: 32blit-sdk/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
   # The RPG web player (players/rpg/web), for the creator and the platform.
   web-player:
     runs-on: ubuntu-latest
