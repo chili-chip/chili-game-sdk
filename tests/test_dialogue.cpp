@@ -113,3 +113,17 @@ TEST(tells_what_is_being_said) {
   CHECK_EQ(box.choices().size(), 2);
   CHECK(box.choices()[1] == "Bad");
 }
+
+TEST(text_uses_the_width_of_the_screen) {
+  std::string text(200, 'a');
+  for(size_t i = 5; i < text.size(); i += 6) text[i] = ' ';
+  chili::TextBox box;
+  box.say(text);
+  int narrow = box.pages();
+  fake::set_screen_size(Size(320, 240));
+  box.say(text);
+  CHECK(box.pages() < narrow);
+  fake::set_screen_size(Size(64, 64));
+  box.say(text);
+  CHECK(box.pages() > narrow);
+}

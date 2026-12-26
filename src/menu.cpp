@@ -2,6 +2,9 @@
 
 #include "chili/fx.hpp"
 #include "chili/input.hpp"
+#include "scroll.hpp"
+
+#include <algorithm>
 
 using namespace blit;
 
@@ -96,9 +99,14 @@ bool Menu::update(uint32_t pressed) {
 
 void Menu::render(Rect area) {
   draw_background(area);
-  for(int i = 0; i < count(); i++) {
-    draw_item(rows[i], Rect(area.x, area.y + i * row_height, area.w, row_height), i == cursor);
+  int fit = std::clamp<int>(area.h / row_height, 1, std::max(1, count()));
+  first = std::clamp(first, cursor - fit + 1, cursor);
+  first = std::min(first, count() - fit);
+  first = std::max(first, 0);
+  for(int i = first; i < std::min(first + fit, count()); i++) {
+    draw_item(rows[i], Rect(area.x, area.y + (i - first) * row_height, area.w, row_height), i == cursor);
   }
+  draw_scroll_arrows(Rect(area.x, area.y, area.w, fit * row_height), first > 0, first + fit < count());
 }
 
 std::string Menu::value_text(const Item &item) {

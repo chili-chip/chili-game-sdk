@@ -18,13 +18,16 @@ void text(std::string_view s, blit::Point p, blit::Pen color,
           const blit::Font &font = blit::minimal_font);
 
 // Text scaled up by a whole number, centred on `center`, with a shadow.
-// One line, up to 128 px wide before scaling.
+// One line.
 void big_text(std::string_view s, blit::Point center, int scale, blit::Pen color,
               blit::Pen shadow = blit::Pen(0, 0, 0, 220));
 
 // A filled box with a 1 px border and cut corners. Defaults to the theme.
 void panel(blit::Rect r);
 void panel(blit::Rect r, blit::Pen fill, blit::Pen border);
+
+// A box of `size` in the middle of the screen, whatever its resolution.
+blit::Rect centered(blit::Size size);
 
 // Covers the whole screen with `color` at `alpha` (0 = clear, 255 = solid).
 // Use it to dim the game behind a pause menu, or to fade.

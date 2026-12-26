@@ -20,24 +20,24 @@ void text(std::string_view s, Point p, Pen color, TextAlign align, bool shadow, 
 }
 
 void big_text(std::string_view s, Point center, int scale, Pen color, Pen shadow) {
+  // drawn small here first, a few letters at a time
+  constexpr size_t LETTERS = 16;
   static uint8_t buf[128 * 8 * 4];
   Surface tmp(buf, PixelFormat::RGBA, Size(128, 8));
 
-  Size sz = screen.measure_text(s, minimal_font, true);
-  int w = std::min(int(sz.w), 128);
-  Rect src(0, 0, w, 8);
-  Rect dst(center.x - w * scale / 2, center.y - 4 * scale, w * scale, 8 * scale);
-
+  int left = center.x - screen.measure_text(s, minimal_font, true).w * scale / 2;
   for(int pass = 0; pass < 2; pass++) {
-    memset(buf, 0, sizeof(buf));
-    tmp.pen = pass == 0 ? shadow : color;
-    tmp.text(s, minimal_font, Point(0, 0), true);
-    Rect d = dst;
-    if(pass == 0) {
-      d.x += scale / 2 + 1;
-      d.y += scale / 2 + 1;
+    int offset = pass == 0 ? scale / 2 + 1 : 0;
+    Point at(left + offset, center.y - 4 * scale + offset);
+    for(size_t i = 0; i < s.size(); i += LETTERS) {
+      std::string_view part = s.substr(i, LETTERS);
+      int w = std::min<int>(screen.measure_text(part, minimal_font, true).w, 128);
+      memset(buf, 0, sizeof(buf));
+      tmp.pen = pass == 0 ? shadow : color;
+      tmp.text(part, minimal_font, Point(0, 0), true);
+      screen.stretch_blit(&tmp, Rect(0, 0, w, 8), Rect(at.x, at.y, w * scale, 8 * scale));
+      at.x += w * scale;
     }
-    screen.stretch_blit(&tmp, src, d);
   }
 }
 
@@ -53,6 +53,10 @@ void panel(Rect r, Pen fill, Pen border) {
   screen.rectangle(Rect(r.x + 1, r.y + r.h - 1, r.w - 2, 1));
   screen.rectangle(Rect(r.x, r.y + 1, 1, r.h - 2));
   screen.rectangle(Rect(r.x + r.w - 1, r.y + 1, 1, r.h - 2));
+}
+
+Rect centered(Size size) {
+  return Rect((screen.bounds.w - size.w) / 2, (screen.bounds.h - size.h) / 2, size.w, size.h);
 }
 
 void dim(uint8_t alpha, Pen color) {

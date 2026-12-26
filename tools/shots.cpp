@@ -33,8 +33,8 @@ static void shot(const char *name) {
   snprintf(path, sizeof(path), "%s/%s.ppm", out_dir, name);
   FILE *f = fopen(path, "wb");
   if(!f) return;
-  fprintf(f, "P6\n128 128\n255\n");
-  fwrite(fake::screen_pixels(), 1, 128 * 128 * 3, f);
+  fprintf(f, "P6\n%d %d\n255\n", int(blit::screen.bounds.w), int(blit::screen.bounds.h));
+  fwrite(fake::screen_pixels(), 1, blit::screen.bounds.area() * 3, f);
   fclose(f);
   printf("%s\n", path);
 }
@@ -84,7 +84,7 @@ int main(int argc, char **argv) {
   tap(Button::A, 300);
 
   // miss three times
-  while(scenes.is(play)) run(10, play.chilli_x < 64 ? Button::DPAD_RIGHT : Button::DPAD_LEFT);
+  while(scenes.is(play)) run(10, play.chilli_x < middle() ? Button::DPAD_RIGHT : Button::DPAD_LEFT);
   run(800);
   tap(Button::DPAD_UP);
   tap(Button::DPAD_UP);
@@ -95,5 +95,25 @@ int main(int argc, char **argv) {
   tap(Button::A);
   tap(Button::A, 900);
   shot("score-table");
+  tap(Button::B, 300);
+
+  // the same game at other resolutions
+  fake::set_screen_size(Size(160, 120));
+  scenes.go(title);
+  run(400);
+  shot("menu-160x120");
+  scenes.go(help);
+  run(400);
+  shot("text-screen-160x120");
+  scenes.go(play);
+  run(900);
+  tap(Button::MENU, 300);
+  shot("pause-160x120");
+  play.resume();
+
+  fake::set_screen_size(Size(320, 180));
+  scenes.go(title);
+  run(400);
+  shot("menu-320x180");
   return 0;
 }

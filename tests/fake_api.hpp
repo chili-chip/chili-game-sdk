@@ -18,8 +18,15 @@ void reset();
 // `released` from the previous frame, like the firmware does.
 void hold(uint32_t buttons);
 
-// The 128x128 RGB screen that set_screen_mode() gives.
+// Clears the screen and gives it a new size. It is 128x128 after reset(), and
+// set_screen_mode() keeps the size set here.
+void set_screen_size(blit::Size size);
+
+// The screen's RGB pixels.
 const uint8_t *screen_pixels();
+
+// The smallest box around everything drawn on the black screen.
+blit::Rect drawn_area();
 
 // The file the app was started with, as get_launch_path() gives it.
 void launch(const std::string &path);

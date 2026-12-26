@@ -11,8 +11,8 @@ using namespace blit;
 namespace chili {
 
 namespace {
-constexpr int TEXT_W = 104;   // next to the face
 constexpr int FACE_X = 2;
+constexpr int FACE_TEXT_X = 22;  // text next to the face
 constexpr int LINE_H = 8;
 constexpr uint32_t MOUTH_MS = 110;
 }
@@ -28,7 +28,7 @@ void TextBox::say(std::string_view text, std::string_view who, int face_sprite, 
   cursor = 0;
   page_ = 0;
 
-  int width = face >= 0 ? TEXT_W : 128 - 8;
+  int width = screen.bounds.w - (face >= 0 ? FACE_TEXT_X + 2 : 8);
   std::string wrapped = screen.wrap_text(std::string(text), width, minimal_font);
   lines.clear();
   size_t from = 0;
@@ -132,7 +132,7 @@ void TextBox::render(uint32_t time) {
     screen.rectangle(f);
     int cols = std::max<int>(1, sheet->bounds.w / 8);
     screen.stretch_blit(const_cast<Surface *>(sheet), Rect((face % cols) * 8, (face / cols) * 8, 8, 8), f);
-    text_x = 22;
+    text_x = FACE_TEXT_X;
   }
 
   int y = top + 3;
@@ -157,7 +157,7 @@ void TextBox::render(uint32_t time) {
   if(choosing()) {
     int width = 0;
     for(auto &o : options) width = std::max<int>(width, screen.measure_text(o, minimal_font).w);
-    Rect r(w - width - 16, top - 4 - int(options.size()) * 9 - 2, width + 14, int(options.size()) * 9 + 4);
+    Rect r(std::max(0, w - width - 16), std::max(0, top - 4 - int(options.size()) * 9 - 2), width + 14, int(options.size()) * 9 + 4);
     fx::panel(r);
     for(int i = 0; i < int(options.size()); i++) {
       Point p(r.x + 10, r.y + 3 + i * 9);

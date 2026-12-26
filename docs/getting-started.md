@@ -94,6 +94,7 @@ Then read the module pages:
 | music and sound effects | [Music and sound](audio.md) |
 | particles, score popups or screen shake | [Effects](effects.md) |
 | D-pad auto-repeat | [Input](input.md) |
+| another resolution | [Screen sizes](screen-sizes.md) |
 
 [Chili Catch](demo.md) uses all of them in one file, so it is a good place to copy from.
 

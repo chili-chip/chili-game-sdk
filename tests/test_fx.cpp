@@ -65,3 +65,20 @@ TEST(shake_shrinks_and_stops) {
   CHECK(!s.active());
   CHECK(s.offset() == Point(0, 0));
 }
+
+TEST(big_text_can_be_wider_than_128_px) {
+  fake::set_screen_size(Size(320, 240));
+  std::string s(40, 'M');
+  int w = screen.measure_text(s, minimal_font).w;
+  CHECK(w > 200);
+  chili::fx::big_text(s, Point(160, 120), 1, Pen(255, 255, 255));
+  Rect drawn = fake::drawn_area();
+  CHECK(drawn.x <= 160 - w / 2 + 1);
+  CHECK(drawn.x + drawn.w >= 160 + w / 2 - 2);
+}
+
+TEST(centered_is_in_the_middle_of_any_screen) {
+  CHECK(chili::fx::centered(Size(80, 58)) == Rect(24, 35, 80, 58));
+  fake::set_screen_size(Size(320, 240));
+  CHECK(chili::fx::centered(Size(80, 58)) == Rect(120, 91, 80, 58));
+}

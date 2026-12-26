@@ -69,6 +69,8 @@ void render(uint32_t time) {
 
 `render(area)` draws one row every `row_height` pixels (10 by default) from the top of `area`. The width of `area` is the width of the highlight bar.
 
+When the rows do not fit in the height of `area`, the menu scrolls with the cursor, and a small arrow shows that there is more. See [Screen sizes](screen-sizes.md).
+
 ## Pause menu
 
 The same class with three actions. `on_back` lets B close it, like MENU.
@@ -96,7 +98,7 @@ void open_pause() {
 | --- | --- |
 | `Menu(std::initializer_list<Item> items)` | Makes a menu from rows. |
 | `bool update(uint32_t pressed = buttons.pressed)` | Handles one frame of input. True when something happened. |
-| `void render(Rect area)` | Draws the background and every row. |
+| `void render(Rect area)` | Draws the background and the rows that fit. |
 | `int selected()` / `void select(int)` | The cursor. `select` ignores an index out of range. |
 | `int count()` / `const Item &item(int)` | The rows. |
 | `static std::string value_text(const Item &)` | `"ON"`/`"OFF"`, the option, or `""` for an action. |

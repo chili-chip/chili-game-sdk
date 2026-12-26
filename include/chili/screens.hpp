@@ -46,7 +46,8 @@ private:
   int pos = 0;
 };
 
-// A help or credits page. A, B or MENU closes it.
+// A help or credits page. A, B or MENU closes it. When the lines do not fit
+// on the screen, up/down scrolls them.
 class TextScreen {
 public:
   TextScreen(const char *title, std::initializer_list<const char *> lines);
@@ -56,12 +57,16 @@ public:
   bool update(uint32_t pressed = blit::buttons.pressed);
 
   // The default: the title at the top, the lines centred in a panel, and
-  // "B: BACK" at the bottom.
+  // "B: BACK" at the bottom. Long lines wrap. On a big screen the page sits in
+  // the middle; on one under 100 px high the title and the gaps are smaller.
   virtual void render(uint32_t time);
 
   const char *title;
   std::vector<const char *> lines;
   int line_height = 8;
+
+private:
+  int scroll = 0;  // the top row on screen
 };
 
 // Draws a HighScores table, one row per slot.

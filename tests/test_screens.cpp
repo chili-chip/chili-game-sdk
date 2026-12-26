@@ -3,6 +3,7 @@
 
 #include "chili/screens.hpp"
 
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -120,4 +121,48 @@ TEST(score_table_draws_every_slot) {
 TEST(score_text_is_the_number_by_default) {
   chili::ScoreTable table;
   CHECK(table.score_text(1234) == "1234");
+}
+
+TEST(text_screen_stays_together_on_a_big_screen) {
+  fake::set_screen_size(Size(640, 480));
+  chili::TextScreen help("HELP", {"Eat apples."});
+  help.render(0);
+  Rect drawn = fake::drawn_area();
+  CHECK(drawn.w <= 128);
+  CHECK(drawn.h <= 128);
+  CHECK(std::abs(drawn.x + drawn.w / 2 - 320) <= 2);
+}
+
+TEST(text_screen_scrolls_when_the_lines_do_not_fit) {
+  fake::set_screen_size(Size(128, 64));
+  chili::TextScreen help("HELP", {"1", "2", "3", "4", "5", "6", "7", "8"});
+  auto frame = [&] {
+    fake::set_screen_size(Size(128, 64));
+    help.render(0);
+    return std::vector<uint8_t>(fake::screen_pixels(), fake::screen_pixels() + 128 * 64 * 3);
+  };
+  auto top = frame();
+  CHECK(!help.update(Button::DPAD_UP));
+  CHECK(frame() == top);  // already at the top
+  CHECK(!help.update(Button::DPAD_DOWN));
+  CHECK(frame() != top);
+
+  for(int i = 0; i < 20; i++) {
+    help.update(Button::DPAD_DOWN);
+    frame();
+  }
+  auto bottom = frame();
+  help.update(Button::DPAD_UP);
+  CHECK(frame() != bottom);  // it stopped at the last line
+
+  help.update(Button::B);
+  CHECK(frame() == top);  // starts at the top next time
+}
+
+TEST(text_screen_wraps_lines_on_a_narrow_screen) {
+  fake::set_screen_size(Size(64, 64));
+  chili::TextScreen help("HELP", {"A line too long for this screen"});
+  help.render(0);
+  Rect drawn = fake::drawn_area();
+  CHECK(drawn.x >= 6 && drawn.x + drawn.w <= 58);  // nothing sticks out of the panel
 }

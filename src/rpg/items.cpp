@@ -233,6 +233,13 @@ void World::update_screen(uint32_t pressed) {
   }
 }
 
+// The box of the bag and quest screens: as on the 128x128 screen, in the
+// middle of a bigger one.
+static Rect page_rect() {
+  Size s = blit::screen.bounds;
+  return fx::centered(Size(std::min<int>(s.w - 8, 120), std::min<int>(s.h - 4, 108)));
+}
+
 void World::draw_hud() {
   auto &scr = blit::screen;
   int hp = player.stats[game.hp], max = std::max(1, stat(player, game.max_hp));
@@ -249,14 +256,15 @@ void World::draw_hud() {
 
 void World::draw_inventory(uint32_t time) {
   auto &scr = blit::screen;
-  Rect r(4, 10, scr.bounds.w - 8, scr.bounds.h - 20);
+  Rect r = page_rect();
   fx::panel(r);
   fx::text("BAG", Point(r.x + 4, r.y + 3), theme.accent);
   fx::text(std::to_string(bag_used()) + "/" + std::to_string(game.bag_size), Point(r.x + r.w - 4, r.y + 3), theme.dim,
            TextAlign::top_right);
 
   int used = bag_used();
-  const int row_h = 10, rows = 5;
+  const int row_h = 10;
+  const int rows = std::clamp<int>((r.h - 13 - 31) / row_h, 1, 5);
   int first = std::clamp(cursor - rows + 1, 0, std::max(0, used - rows));
   for(int i = first; i < used && i < first + rows; i++) {
     const BagSlot &s = state.bag[i];
@@ -295,7 +303,7 @@ void World::draw_inventory(uint32_t time) {
 
 void World::draw_quests(uint32_t time) {
   auto &scr = blit::screen;
-  Rect r(4, 10, scr.bounds.w - 8, scr.bounds.h - 20);
+  Rect r = page_rect();
   fx::panel(r);
   fx::text("QUESTS", Point(r.x + 4, r.y + 3), theme.accent);
   int y = r.y + 14;
