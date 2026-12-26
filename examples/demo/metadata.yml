@@ -5,6 +5,6 @@ splash:
   file: assets/splash.png
 icon:
   file: assets/icon.png
-version: v0.1.0
+version: v0.2.0
 category: demo
 url: https://github.com/chili-chip/chili-game-sdk
