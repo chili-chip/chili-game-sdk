@@ -62,7 +62,7 @@ void render(uint32_t time) {
 
 ![Help page](assets/shots/text-screen.png){ .screenshot }
 
-A help or credits page: a title, lines in a panel and "B: BACK". A, B or MENU closes it.
+A help or credits page: a title, lines in a panel and "B: BACK". A, B or MENU closes it. Long lines wrap, and up/down scrolls when the lines do not fit.
 
 ```cpp
 chili::TextScreen credits("CREDITS", {
@@ -90,7 +90,7 @@ void render(uint32_t time) {
 | `virtual void render(uint32_t time)` | Draws the page. Override it for your own layout. |
 | `title`, `lines`, `line_height` | Change them any time. `line_height` is 8 by default. |
 
-Eight to nine lines fit on the 128x128 screen with the default layout.
+Nine lines fit on the 128x128 screen. On a bigger screen the page sits in the middle: see [Screen sizes](screen-sizes.md).
 
 ## Score table
 

@@ -48,8 +48,9 @@ public:
   // `pressed` defaults to this frame's presses.
   bool update(uint32_t pressed = blit::buttons.pressed);
 
-  // Draws the background, then each row, `row_height` apart from the top of
-  // `area`.
+  // Draws the background, then the rows, `row_height` apart from the top of
+  // `area`. When they do not all fit in its height, the list scrolls with the
+  // cursor.
   void render(blit::Rect area);
 
   int selected() const { return cursor; }
@@ -77,6 +78,7 @@ private:
 
   std::vector<Item> rows;
   int cursor = 0;
+  int first = 0;  // the top row on screen
 };
 
 }

@@ -72,6 +72,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Get started: getting-started.md
+  - Screen sizes: screen-sizes.md
   - Modules:
       - Input: input.md
       - Menu: menu.md

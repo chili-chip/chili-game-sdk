@@ -108,13 +108,16 @@ void render(uint32_t time) {
 | `text(s, Point p, Pen color, TextAlign align = top_left, bool shadow = true, const Font &font = minimal_font)` | Text with a 1 px drop shadow. |
 | `big_text(s, Point center, int scale, Pen color, Pen shadow = Pen(0, 0, 0, 220))` | One line scaled up 2x, 3x..., centred, with a shadow. |
 | `panel(Rect r)` / `panel(Rect r, Pen fill, Pen border)` | A box with a border and cut corners. Theme colours by default. |
+| `centered(Size size)` | Draws nothing: gives the `Rect` of that size in the middle of the screen. |
 | `dim(uint8_t alpha, Pen color = black)` | Covers the screen. Use it behind a pause menu or to fade. |
 
 ```cpp
 fx::dim(140);                                       // darken the game
-fx::panel(Rect(24, 36, 80, 58));                    // box for the menu
-fx::big_text("PAUSED", Point(64, 47), 2, white);    // title
-fx::text("A: OK", Point(64, 96), grey, TextAlign::top_center);
+Rect box = fx::centered(Size(80, 58));
+int middle = screen.bounds.w / 2;
+fx::panel(box);                                     // box for the menu
+fx::big_text("PAUSED", Point(middle, box.y + 11), 2, white);
+fx::text("A: OK", Point(middle, box.y + 46), grey, TextAlign::top_center);
 ```
 
-`big_text` scales `minimal_font`, so it stays crisp on the 128x128 screen.
+`big_text` scales `minimal_font`, so it stays crisp at every [screen size](screen-sizes.md).

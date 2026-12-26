@@ -44,9 +44,9 @@ The tests link the real 32blit engine but not a firmware. `tests/fake_api.cpp` s
 | `fake::hold(buttons)` | Holds buttons for the next frame and works out `pressed`, like the firmware. |
 | audio channels | Tests check `blit::channels[n].frequency` and the ADSR phase. |
 | in-memory files | `read_save`/`write_save` work; `fake::files()` shows what was written. |
-| a 128x128 screen | For the screenshot tool. |
+| a screen | 128x128, or the size given to `fake::set_screen_size()`. `fake::drawn_area()` gives the box around what was drawn. Also used by the screenshot tool. |
 
-Logic is tested: input, menu navigation, save versioning, score ranking, the scene switcher, the note parser, the sequencer and the text box.
+Logic is tested: input, menu navigation and scrolling, layout at other screen sizes, save versioning, score ranking, the scene switcher, the note parser, the sequencer and the text box.
 
 The RPG tests (`test_rpg_*.cpp`) load a small game file from `tests/rpg_fixture.hpp` and play it with `tests/rpg_world.hpp` (`play::press()`, `play::settle()`). One file per part: loader, events, maps, turns, stats, combat, AI, items, quests, save. `test_rpg_demo.cpp` plays Pepper Village's whole story with the real game file.
 

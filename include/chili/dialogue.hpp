@@ -31,7 +31,8 @@ class TextBox {
 public:
   virtual ~TextBox() = default;
 
-  // Opens the box with `text`, wrapped to fit. Use "\n" to start a new line.
+  // Opens the box with `text`, wrapped to fit the screen, so set the screen
+  // mode first. Use "\n" to start a new line.
   // An empty name leaves out the name row; face < 0 leaves out the face.
   void say(std::string_view text, std::string_view name = {}, int face = -1, const blit::Surface *sheet = nullptr);
   // Adds choices (up to 4) after the last page of the current text.

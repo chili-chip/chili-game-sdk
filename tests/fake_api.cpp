@@ -2,7 +2,9 @@
 
 #include "engine/api_private.hpp"
 
+#include <algorithm>
 #include <cstring>
+#include <vector>
 
 using namespace blit;
 
@@ -74,12 +76,13 @@ uint32_t random() {
 
 void debug(const char *) {}
 
-// A 128x128 RGB screen, like the console's.
-uint8_t screen_buf[128 * 128 * 3];
+Size screen_size(128, 128);
+std::vector<uint8_t> screen_buf;
 
 bool set_screen_mode_format(ScreenMode, SurfaceTemplate &t) {
-  t.data = screen_buf;
-  t.bounds = Size(128, 128);
+  screen_buf.assign(screen_size.area() * 3, 0);
+  t.data = screen_buf.data();
+  t.bounds = screen_size;
   t.format = PixelFormat::RGB;
   return true;
 }
@@ -120,6 +123,7 @@ void reset() {
   fake_now = 0;
   fake_seed = 1;
   fake_launch_path.clear();
+  set_screen_size(Size(128, 128));
   api_data.buttons.state = 0;
   api_data.buttons.pressed = 0;
   api_data.buttons.released = 0;
@@ -133,8 +137,27 @@ void hold(uint32_t held) {
   api_data.buttons.released = before & ~held;
 }
 
+void set_screen_size(Size size) {
+  screen_size = size;
+  set_screen_mode(ScreenMode::hires);
+}
+
 const uint8_t *screen_pixels() {
-  return screen_buf;
+  return screen_buf.data();
+}
+
+Rect drawn_area() {
+  int x0 = screen_size.w, y0 = screen_size.h, x1 = 0, y1 = 0;
+  for(int y = 0; y < screen_size.h; y++)
+    for(int x = 0; x < screen_size.w; x++) {
+      const uint8_t *p = &screen_buf[(y * screen_size.w + x) * 3];
+      if(!p[0] && !p[1] && !p[2]) continue;
+      x0 = std::min(x0, x);
+      y0 = std::min(y0, y);
+      x1 = std::max(x1, x + 1);
+      y1 = std::max(y1, y + 1);
+    }
+  return x1 > x0 ? Rect(x0, y0, x1 - x0, y1 - y0) : Rect(0, 0, 0, 0);
 }
 
 void launch(const std::string &path) {

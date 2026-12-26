@@ -1,6 +1,6 @@
 # The demo game
 
-**Chili Catch** is a small game in [`examples/demo/demo.cpp`](https://github.com/chili-chip/chili-game-sdk/blob/main/examples/demo/demo.cpp). Move the bowl with left/right and catch the falling chillies; three misses end the round. It is about 370 lines and uses every module, so it is the quickest way to see how the parts fit.
+**Chili Catch** is a small game in [`examples/demo/demo.cpp`](https://github.com/chili-chip/chili-game-sdk/blob/main/examples/demo/demo.cpp). Move the bowl with left/right and catch the falling chillies; three misses end the round. It is about 380 lines and uses every module, so it is the quickest way to see how the parts fit. It is laid out from the screen's size, so it also runs at [other resolutions](screen-sizes.md).
 
 <div class="gallery" markdown>
 

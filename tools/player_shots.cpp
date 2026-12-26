@@ -25,8 +25,8 @@ static void shot(const char *name) {
   snprintf(path, sizeof(path), "%s/%s.ppm", out_dir, name);
   FILE *f = fopen(path, "wb");
   if(!f) return;
-  fprintf(f, "P6\n128 128\n255\n");
-  fwrite(fake::screen_pixels(), 1, 128 * 128 * 3, f);
+  fprintf(f, "P6\n%d %d\n255\n", int(blit::screen.bounds.w), int(blit::screen.bounds.h));
+  fwrite(fake::screen_pixels(), 1, blit::screen.bounds.area() * 3, f);
   fclose(f);
   printf("%s\n", path);
 }

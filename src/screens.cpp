@@ -1,6 +1,9 @@
 #include "chili/screens.hpp"
 
 #include "chili/fx.hpp"
+#include "scroll.hpp"
+
+#include <algorithm>
 
 using namespace blit;
 
@@ -77,8 +80,12 @@ TextScreen::TextScreen(const char *title, std::initializer_list<const char *> li
 bool TextScreen::update(uint32_t pressed) {
   if(pressed & (Button::A | Button::B | Button::MENU)) {
     play_ui_sound(UiSound::back);
+    scroll = 0;
     return true;
   }
+  // render() knows how many rows there are and stops at the last one
+  if(pressed & Button::DPAD_UP) scroll--;
+  if(pressed & Button::DPAD_DOWN) scroll++;
   return false;
 }
 
@@ -86,17 +93,46 @@ void TextScreen::render(uint32_t time) {
   int w = screen.bounds.w;
   int h = screen.bounds.h;
   int cx = w / 2;
-  fx::big_text(title, Point(cx, 12), 2, theme.accent);
 
-  int body = int(lines.size()) * line_height;
-  Rect box(6, 26, w - 12, body + 10);
-  fx::panel(box);
-  int y = box.y + 6;
+  bool small = h < 100;
+  int header = small ? 13 : 26;  // the title, above the box
+  int footer = small ? 10 : 18;  // "B: BACK", below it
+  int pad = small ? 3 : 5;       // in the box, above and below the lines
+
+  // As wide as the 128 px screen allows, or wider when a line needs it.
+  int widest = 0;
+  for(const char *l : lines) widest = std::max<int>(widest, screen.measure_text(l, minimal_font).w);
+  int box_w = std::min(w - 12, std::max(116, widest + 8));
+
+  std::vector<std::string> rows;
   for(const char *l : lines) {
-    fx::text(l, Point(cx, y), theme.text, TextAlign::top_center);
+    std::string wrapped = screen.wrap_text(l, box_w - 8, minimal_font);
+    size_t from = 0, nl;
+    while((nl = wrapped.find('\n', from)) != std::string::npos) {
+      rows.push_back(wrapped.substr(from, nl - from));
+      from = nl + 1;
+    }
+    rows.push_back(wrapped.substr(from));
+  }
+
+  int count = int(rows.size());
+  int fit = std::max(1, std::min(count, (h - header - footer - pad * 2) / line_height));
+  scroll = std::clamp(scroll, 0, std::max(0, count - fit));
+
+  int box_h = fit * line_height + pad * 2;
+  int page_h = std::min(h, std::max(128, header + box_h + footer));
+  int top = (h - page_h) / 2;
+
+  fx::big_text(title, Point(cx, top + (small ? 6 : 12)), small ? 1 : 2, theme.accent);
+  Rect box(cx - box_w / 2, top + header, box_w, box_h);
+  fx::panel(box);
+  int y = box.y + pad + 1;
+  for(int i = scroll; i < std::min(scroll + fit, count); i++) {
+    fx::text(rows[i], Point(cx, y), theme.text, TextAlign::top_center);
     y += line_height;
   }
-  fx::text("B: BACK", Point(cx, h - 14), theme.dim, TextAlign::top_center);
+  draw_scroll_arrows(Rect(box.x + 2, box.y + 1, box.w - 4, box.h - 2), scroll > 0, scroll + fit < count);
+  fx::text("B: BACK", Point(cx, top + page_h - (small ? 8 : 14)), theme.dim, TextAlign::top_center);
 }
 
 // ---------------------------------------------------------------------------

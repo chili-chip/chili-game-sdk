@@ -20,7 +20,7 @@ It looks and behaves like the Open Sky story box in Space Fighters TURBO, with t
 | Box | The bottom 39 px of the screen, with a line along the top |
 | Face | An 8x8 sprite drawn at 2x (16x16) on the left; it bobs while the text appears |
 | Name | One row in gold, over the text |
-| Text | Wrapped to fit, 3 lines per page, letter by letter (28 ms each) |
+| Text | Wrapped to fit the [screen](screen-sizes.md), 3 lines per page, letter by letter (28 ms each) |
 | Arrow | Bobs at the top right when A goes on |
 | Choices | Up to 4, in a panel above the box, on the last page |
 

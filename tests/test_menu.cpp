@@ -174,3 +174,37 @@ TEST(change_applies_before_its_sound) {
   CHECK_EQ(heard.size(), size_t(1));
   CHECK(heard[0]);
 }
+
+TEST(rows_that_do_not_fit_scroll_with_the_cursor) {
+  struct Recorder : chili::Menu {
+    using Menu::Menu;
+    std::vector<std::string> labels;
+    std::vector<Rect> rects;
+    void draw_item(const Item &item, Rect row, bool) override {
+      labels.push_back(item.label);
+      rects.push_back(row);
+    }
+  } menu{{
+    chili::Menu::action("A", nullptr),
+    chili::Menu::action("B", nullptr),
+    chili::Menu::action("C", nullptr),
+    chili::Menu::action("D", nullptr),
+    chili::Menu::action("E", nullptr),
+  }};
+  Rect area(0, 20, 64, 35);  // room for three rows
+
+  menu.render(area);
+  CHECK(menu.labels == (std::vector<std::string>{"A", "B", "C"}));
+  CHECK(menu.rects[0] == Rect(0, 20, 64, 10));
+
+  menu.labels.clear();
+  menu.select(4);
+  menu.render(area);
+  CHECK(menu.labels == (std::vector<std::string>{"C", "D", "E"}));
+
+  // the list stays still while the cursor is on a visible row
+  menu.labels.clear();
+  menu.select(2);
+  menu.render(area);
+  CHECK(menu.labels == (std::vector<std::string>{"C", "D", "E"}));
+}
