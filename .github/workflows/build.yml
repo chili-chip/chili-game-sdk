@@ -126,7 +126,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: chili-rpg-blit
-          path: build/**/chili-rpg.blit
+          path: build/players/rpg/chili-rpg.blit
           if-no-files-found: error
 
   # The demo game as an Android app, built with 32blit-sdk/android.
@@ -232,7 +232,7 @@ jobs:
       - name: Attach to release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
-          fail_on_unmatched_files: false
+          fail_on_unmatched_files: true
           files: |
             release/chili-rpg.blit
             release/chili-rpg.js
